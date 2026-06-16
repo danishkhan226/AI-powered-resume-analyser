@@ -1,6 +1,8 @@
 "use client";
 import axios from "axios"
 
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
+
 export async function analyzeResume({resumeFile, selfDescriptionData , jobDescriptionData}) {
     try {
         const formData = new FormData();
@@ -10,7 +12,7 @@ export async function analyzeResume({resumeFile, selfDescriptionData , jobDescri
 
         formData.append("resume",resumeFile);
         
-        const response = axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/ai/analyze`,
+        const response = await axios.post(`${API_BASE_URL}/api/ai/analyze`,
             formData,
             {
                 withCredentials: true

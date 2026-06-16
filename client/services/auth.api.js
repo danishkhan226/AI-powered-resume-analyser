@@ -1,13 +1,16 @@
 "use client";
 import axios from "axios"
 
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
+const credentialsConfig = {
+    withCredentials: true
+};
+
 export async function register({username, email , password}) {
     try {
-        const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/register`, {
+        const response = await axios.post(`${API_BASE_URL}/api/auth/register`, {
             username, email , password
-        }, {
-            withCredentials: true
-        })
+        }, credentialsConfig)
 
     return response.data
 
@@ -19,11 +22,9 @@ export async function register({username, email , password}) {
 
 export async function login({identifier , password}) {
     try {
-        const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/login`, {
+        const response = await axios.post(`${API_BASE_URL}/api/auth/login`, {
             identifier , password
-        }, {
-            withCredentials: true
-        })
+        }, credentialsConfig)
 
     return response.data
     
@@ -35,9 +36,7 @@ export async function login({identifier , password}) {
 
 export async function logout() {
     try {
-        const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/logout`, {}, {
-            withCredentials: true
-        });
+        const response = await axios.post(`${API_BASE_URL}/api/auth/logout`, {}, credentialsConfig);
 
         return response.data
 
@@ -49,13 +48,15 @@ export async function logout() {
 
 export async function getme() {
     try {
-        const response = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/get-me` , {
-            withCredentials : true
-        });
+        const response = await axios.get(`${API_BASE_URL}/api/auth/get-me` , credentialsConfig);
 
         return response.data.user
         
     } catch (error) {
+        if (error?.response?.status === 401) {
+            return null;
+        }
+
         console.log("error:", error);
         throw error;
     }

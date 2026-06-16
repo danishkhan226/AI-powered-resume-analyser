@@ -105,7 +105,7 @@ Perform a comprehensive evaluation based on the following directives:
 Output strictly in JSON format matching the required schema. Ensure the analysis is objective, professional, and highly detailed.`;
 
     const response = await ai.models.generateContent({
-        model: "gemini-3-flash-preview",
+        model: "gemini-2.5-flash",
         contents: prompt,
         config: {
             responseMimeType: "application/json",
