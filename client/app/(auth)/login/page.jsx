@@ -7,19 +7,32 @@ import { useState } from 'react'
 import { useRouter } from "next/navigation";
 
 const LoginPage = () => {
-  const {loading, handleLogin} = useAuth();
+  const {handleLogin} = useAuth();
   const navigate = useRouter();
 
   const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
+  const [errorMessage, setErrorMessage] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
   async function handleSubmit(e){
     e.preventDefault();
+    setErrorMessage('');
+
+    if (!identifier.trim() || !password) {
+      setErrorMessage('Please enter your email/username and password.');
+      return;
+    }
+
     try {
-      await handleLogin({ identifier, password });
+      setSubmitting(true);
+      await handleLogin({ identifier: identifier.trim(), password });
       navigate.push("/analyze");
     } catch (error) {
       console.log("Login failed:", error);
+      setErrorMessage(error?.response?.data?.message || 'Login failed. Please try again.');
+    } finally {
+      setSubmitting(false);
     }
   }
   return (
@@ -32,16 +45,22 @@ const LoginPage = () => {
           <form onSubmit={handleSubmit} className='flex flex-col gap-6 my-8'>
             <div>
               <label className='text-xl' htmlFor="identifier"><h1>Email or Username:</h1></label>
-              <input name="identifier" type="text" id='identifier' placeholder='Enter email Or Username' onChange={(e) => {setIdentifier(e.target.value)}} className='border-gray-500 border-2 rounded-3xl w-full px-2 py-2'/>
+              <input name="identifier" type="text" id='identifier' placeholder='Enter email Or Username' value={identifier} onChange={(e) => {setIdentifier(e.target.value)}} className='border-gray-500 border-2 rounded-3xl w-full px-2 py-2'/>
             </div>
 
             <div>
               <label className='text-xl' htmlFor="password"><h1>Password:</h1></label>
-              <input name="password" type="password" id='password' placeholder='Enter Your Password ' onChange={(e) => {setPassword(e.target.value)}} className='border-gray-500 border-2 rounded-3xl w-full px-2 py-2' />
+              <input name="password" type="password" id='password' placeholder='Enter Your Password ' value={password} onChange={(e) => {setPassword(e.target.value)}} className='border-gray-500 border-2 rounded-3xl w-full px-2 py-2' />
             </div>
+
+            {errorMessage && (
+              <p className='rounded-2xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700'>
+                {errorMessage}
+              </p>
+            )}
             
-            <button className='w-60 px-4 py-2 bg-linear-to-r from-blue-500 to-purple-500 text-white rounded-4xl ml-25 cursor-pointer' disabled={loading}>
-              {loading ? 'Logging in...' : 'Submit'}
+            <button type="submit" className='w-60 px-4 py-2 bg-linear-to-r from-blue-500 to-purple-500 text-white rounded-4xl ml-25 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60' disabled={submitting}>
+              {submitting ? 'Logging in...' : 'Submit'}
             </button>
           </form>
 

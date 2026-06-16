@@ -15,7 +15,7 @@ export const AuthProvider = ({ children }) => {
                 const userData = await getme();
                 setUser(userData);
             } catch (error) {
-                console.error("Failed to fetch user data:", error);
+                console.error("Failed to fetch user data:", error?.response?.data?.message || error.message);
                 setUser(null);
             } finally {
                 setLoading(false);
