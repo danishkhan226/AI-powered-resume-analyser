@@ -52,8 +52,8 @@ const AnalyzePage = () => {
 
   function analyzeResume(e) {
     e.preventDefault();
-    setHasSubmitted(true);
     handleAnalyzeResume({resumeFile , selfDescriptionData , jobDescriptionData});
+    setHasSubmitted(true);
   }
 
   const handleDragOver = (e) => {

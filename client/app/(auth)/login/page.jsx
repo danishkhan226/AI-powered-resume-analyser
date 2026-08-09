@@ -31,6 +31,9 @@ const LoginPage = () => {
     } catch (error) {
       console.log("Login failed:", error);
       setErrorMessage(error?.response?.data?.message || 'Login failed. Please try again.');
+      setTimeout(() => {
+      setErrorMessage("");
+    }, 5000);
     } finally {
       setSubmitting(false);
     }
@@ -38,6 +41,11 @@ const LoginPage = () => {
   return (
     <div>
       <NavBar/>
+          {errorMessage && (
+            <div className="fixed top-5 right-5 bg-red-500 text-white px-5 py-3 mt-20 rounded-lg shadow-lg">
+                {errorMessage}
+            </div>
+          )}
       <div className='flex justify-center mt-12'>
         <div className='h-130 w-120 rounded-2xl bg-linear-to-b from-blue-300 to-white border-2 px-4 py-4 text-black'>
           <h1 className='text-3xl w-full flex justify-center py-2 font-serif'>LOGIN</h1>
