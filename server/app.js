@@ -17,7 +17,16 @@ app.use(cors({
 app.use(express.json())
 app.use(cookieParser())
 
-connectDB();
+app.use(async (req, res, next) => {
+    try {
+        await connectDB();
+        next();
+    } catch (error) {
+        return res.status(503).json({
+            message: "Database connection failed. Please ensure MongoDB Atlas Network Access has 0.0.0.0/0 (Allow access from anywhere) enabled."
+        });
+    }
+});
 
 app.use("/api/auth",authRoutes)
 app.use("/api/ai",interviewRoutes )
