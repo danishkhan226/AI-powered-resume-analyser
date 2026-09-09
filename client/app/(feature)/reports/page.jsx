@@ -1,9 +1,23 @@
 "use client";
+
 import React, { useState, useEffect, useMemo } from "react";
 import NavBar from "@/components/NavBar.jsx";
-import { useInterview } from "../../../hooks/useInterview";
+import { useInterview } from "@/hooks/useInterview";
 import { useRouter } from "next/navigation";
-import { useAuth } from "../../../hooks/useAuth";
+import { useAuth } from "@/hooks/useAuth";
+import AnimatedButton from "@/components/ui/AnimatedButton";
+import {
+  Sparkles,
+  Search,
+  FileText,
+  Calendar,
+  ArrowRight,
+  AlertTriangle,
+  ChevronLeft,
+  ChevronRight,
+  BarChart2,
+  Plus,
+} from "lucide-react";
 
 const ReportsPage = () => {
   const { reports = [], report } = useInterview();
@@ -11,7 +25,7 @@ const ReportsPage = () => {
   const { user, loading } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  const reportsPerPage = 5;
+  const reportsPerPage = 6;
 
   useEffect(() => {
     if (!loading && !user) {
@@ -21,12 +35,12 @@ const ReportsPage = () => {
 
   // Combine reports with newly generated report
   const allReportsData = useMemo(() => {
-    return report ? [report, ...(reports || [])] : (reports || []);
+    return report ? [report, ...(reports || [])] : reports || [];
   }, [report, reports]);
 
   // Filter reports based on search query
   const filteredReports = useMemo(() => {
-    if (searchQuery.trim() === "") {
+    if (!searchQuery.trim()) {
       return allReportsData;
     }
     const query = searchQuery.toLowerCase();
@@ -38,25 +52,35 @@ const ReportsPage = () => {
   }, [allReportsData, searchQuery]);
 
   // Pagination
-  const totalPages = Math.ceil((filteredReports?.length || 0) / reportsPerPage);
+  const totalPages = Math.ceil((filteredReports?.length || 0) / reportsPerPage) || 1;
   const startIndex = (currentPage - 1) * reportsPerPage;
   const endIndex = startIndex + reportsPerPage;
   const currentReports = (filteredReports || []).slice(startIndex, endIndex);
 
-  const getMatchScoreColor = (score) => {
-    if (score >= 80) return "bg-green-500/20 text-green-400";
-    if (score >= 60) return "bg-yellow-500/20 text-yellow-400";
-    return "bg-red-500/20 text-red-400";
-  };
-
-  const getSkillGapBadgeColor = (gapCount) => {
-    if (gapCount <= 2) return "bg-green-500/20 text-green-400";
-    if (gapCount <= 4) return "bg-yellow-500/20 text-yellow-400";
-    return "bg-red-500/20 text-red-400";
+  const getMatchScoreBadge = (score) => {
+    if (score >= 80) {
+      return (
+        <span className="px-2.5 py-1 rounded-[6px] text-xs font-bold bg-[#22C55E]/15 border border-[#22C55E]/35 text-[#22C55E]">
+          {score}% Match
+        </span>
+      );
+    }
+    if (score >= 60) {
+      return (
+        <span className="px-2.5 py-1 rounded-[6px] text-xs font-bold bg-[#F59E0B]/15 border border-[#F59E0B]/35 text-[#F59E0B]">
+          {score}% Match
+        </span>
+      );
+    }
+    return (
+      <span className="px-2.5 py-1 rounded-[6px] text-xs font-bold bg-[#EF4444]/15 border border-[#EF4444]/35 text-[#EF4444]">
+        {score}% Match
+      </span>
+    );
   };
 
   const formatDate = (date) => {
-    if (!date) return "N/A";
+    if (!date) return "Recent";
     return new Date(date).toLocaleDateString("en-US", {
       year: "numeric",
       month: "short",
@@ -69,172 +93,174 @@ const ReportsPage = () => {
   }
 
   return (
-    <div className="bg-black min-h-screen text-white">
+    <div className="min-h-screen bg-[var(--background)] text-[var(--text-primary)] flex flex-col relative overflow-hidden transition-colors duration-300">
       <NavBar />
 
-      <div className="max-w-7xl mx-auto px-6 py-8">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
         {/* Header Section */}
-        <div className="mb-8">
-          <h1 className="text-4xl font-extrabold mb-2">REPORTS</h1>
-          <p className="text-gray-400">Track your performance and skill gaps across all applications.</p>
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+          <div>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-[6px] bg-[#1D41E3]/15 border border-[#5275F2]/30 text-xs font-semibold uppercase tracking-wider text-[#1D41E3] dark:text-[#8FA8FF] mb-2">
+              <BarChart2 size={14} className="text-[#1D41E3] dark:text-[#5275F2]" />
+              <span>Performance Analytics</span>
+            </div>
+            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[var(--text-primary)] font-sans">
+              Analysis <span className="text-[#1D41E3] dark:text-[#5275F2]">Reports</span>
+            </h1>
+            <p className="text-sm text-[var(--text-secondary)] mt-1">
+              Review your compatibility scores and personalized question strategies.
+            </p>
+          </div>
+
+          <AnimatedButton
+            size="md"
+            variant="primary"
+            icon={<Plus size={16} />}
+            onClick={() => router.push("/analyze")}
+          >
+            New Analysis
+          </AnimatedButton>
         </div>
 
-        {/* Search and Actions Bar */}
-        <div className="flex items-center justify-between gap-4 mb-8 flex-wrap">
-          <div className="flex-1 min-w-80 relative">
+        {/* Search Bar */}
+        <div className="mb-8">
+          <div className="relative max-w-md w-full">
+            <Search
+              size={18}
+              className="absolute left-3.5 top-1/2 transform -translate-y-1/2 text-[var(--text-muted)] pointer-events-none"
+            />
             <input
               type="text"
-              placeholder="Search by job title or company..."
+              placeholder="Search by job title or description..."
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
-
                 setCurrentPage(1);
               }}
-              className="w-full bg-gray-900 border border-gray-800 rounded-lg px-4 py-2.5 text-gray-200 placeholder-gray-500 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20"
+              className="w-full text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] rounded-[10px] pl-10 pr-4 py-2.5 outline-none bm-neumorphic-inset focus:border-[#5275F2] transition-all"
             />
-            <svg className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
           </div>
-
-          <button className="px-4 py-2.5 border border-gray-700 rounded-lg hover:border-gray-600 transition">
-            🔽 Filter
-          </button>
-
-          <button className="bg-linear-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 px-4 py-2.5 rounded-lg font-semibold transition transform hover:scale-105">
-            📥 Download New Report
-          </button>
         </div>
 
-        {/* Reports Table */}
-        <div className="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden backdrop-blur mb-8">
-          {/* Table Header */}
-          <div className="grid grid-cols-5 gap-4 px-6 py-4 border-b border-gray-800 bg-gray-800/50">
-            <div className="text-xs font-semibold text-gray-400 uppercase tracking-wider col-span-2">TARGET ROLE & SUMMARY</div>
-            <div className="text-xs font-semibold text-gray-400 uppercase tracking-wider">MATCH SCORE</div>
-            <div className="text-xs font-semibold text-gray-400 uppercase tracking-wider">SKILL GAPS</div>
-            <div className="text-xs font-semibold text-gray-400 uppercase tracking-wider">DATE</div>
-            <div className="text-xs font-semibold text-gray-400 uppercase tracking-wider">ACTION</div>
-          </div>
-
-          {/* Table Rows */}
-          {(currentReports?.length || 0) > 0 ? (
-            currentReports.map((rep, index) => {
+        {/* Reports Grid/List */}
+        {currentReports && currentReports.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+            {currentReports.map((rep, idx) => {
               const displayRole = rep.role || "Resume Analysis";
-              const displaySub = rep.jobDescription 
-                ? (rep.jobDescription.substring(0, 60) + (rep.jobDescription.length > 60 ? "..." : "")) 
-                : "Report";
+              const displayDesc = rep.jobDescription
+                ? rep.jobDescription.substring(0, 110) +
+                  (rep.jobDescription.length > 110 ? "..." : "")
+                : "Evaluation generated based on your resume and target job requirements.";
+              const score = rep.matchScore || 0;
+              const skillCount = (rep?.skillGaps || []).length;
+              const reportId = rep._id || idx;
 
               return (
-                <div key={index} className="grid grid-cols-5 gap-4 px-6 py-4 border-b border-gray-800 items-center hover:bg-gray-800/30 transition">
-                  {/* Job Title & Company - now Target Role */}
-                  <div className="flex items-center gap-3 col-span-2">
-                    <div className="w-10 h-10 rounded-lg bg-linear-to-r from-purple-500 to-pink-500 flex items-center justify-center shrink-0">
-                      <span className="text-white font-bold text-sm">{displayRole[0]?.toUpperCase() || "A"}</span>
-                    </div>
-                    <div>
-                      <p className="font-semibold text-white text-sm truncate max-w-[250px]">{displayRole}</p>
-                      <p className="text-gray-400 text-xs truncate max-w-[250px]">{displaySub}</p>
-                    </div>
-                  </div>
-
-                  {/* Match Score */}
+                <div
+                  key={reportId}
+                  className="bm-glass-card p-6 flex flex-col justify-between hover:border-[#5275F2]/50 transition-all cursor-pointer group"
+                  onClick={() => router.push(`/reports/${reportId}`)}
+                >
                   <div>
-                    <span className={`px-3 py-1 rounded-full text-sm font-semibold ${getMatchScoreColor(rep.matchScore || 0)}`}>
-                      {rep.matchScore || "0"}%
-                    </span>
+                    {/* Top Row: Icon, Role & Score */}
+                    <div className="flex items-start justify-between gap-3 mb-4">
+                      <div className="w-10 h-10 rounded-[10px] bg-[#1D41E3]/15 border border-[#5275F2]/30 flex items-center justify-center text-[#1D41E3] dark:text-[#5275F2] shrink-0 group-hover:scale-105 transition-transform">
+                        <FileText size={20} />
+                      </div>
+                      {getMatchScoreBadge(score)}
+                    </div>
+
+                    <h3 className="text-base font-bold text-[var(--text-primary)] mb-2 line-clamp-1 group-hover:text-[#1D41E3] dark:group-hover:text-[#8FA8FF] transition-colors">
+                      {displayRole}
+                    </h3>
+                    <p className="text-xs text-[var(--text-secondary)] leading-relaxed line-clamp-3 mb-4">
+                      {displayDesc}
+                    </p>
                   </div>
 
-                  {/* Skill Gaps */}
                   <div>
-                    <span className={`px-3 py-1 rounded-full text-sm font-semibold ${getSkillGapBadgeColor((rep?.skillGaps || []).length)}`}>
-                      {(rep?.skillGaps || []).length} {(rep?.skillGaps || []).length === 1 ? "Skill" : "Skills"}
-                    </span>
+                    {/* Meta Row: Skill Gaps and Date */}
+                    <div className="pt-4 border-t border-[var(--surface-border)] flex items-center justify-between text-xs text-[var(--text-muted)] mb-3">
+                      <span className="flex items-center gap-1 text-[var(--text-secondary)]">
+                        <AlertTriangle size={13} className="text-[#F59E0B]" />
+                        {skillCount} {skillCount === 1 ? "Skill Gap" : "Skill Gaps"}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <Calendar size={13} />
+                        {formatDate(rep.createdAt)}
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      className="w-full py-2 px-3 rounded-[8px] text-xs font-semibold text-[#1D41E3] dark:text-[#8FA8FF] bg-[#1D41E3]/10 hover:bg-[#1D41E3]/20 border border-[#5275F2]/25 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    >
+                      <span>View Full Strategy</span>
+                      <ArrowRight size={13} className="transition-transform group-hover:translate-x-1" />
+                    </button>
                   </div>
-
-                  {/* Date */}
-                  <div className="text-sm text-gray-300">{formatDate(rep.createdAt)}</div>
-
-                  {/* Action */}
-                  <button
-                    onClick={() => router.push(`/reports/${rep._id || index}`)}
-                    className="text-purple-400 hover:text-purple-300 font-semibold text-sm transition text-left"
-                  >
-                    View Report →
-                  </button>
                 </div>
               );
-            })
-          ) : (
-            <div className="px-6 py-12 text-center">
-              <p className="text-gray-400 text-lg">No reports found. Start by analyzing a resume!</p>
-            </div>
-          )}
-        </div>
-
-        {/* Pagination */}
-        {(filteredReports?.length || 0) > reportsPerPage && (
-          <div className="flex items-center justify-center gap-2 mb-8">
-            <button
-              onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-              disabled={currentPage === 1}
-              className="px-3 py-2 border border-gray-700 rounded-lg hover:border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition"
-            >
-              ← Previous
-            </button>
-
-            {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-              let pageNumber;
-              if (totalPages <= 5) {
-                pageNumber = i + 1;
-              } else if (currentPage <= 3) {
-                pageNumber = i + 1;
-              } else if (currentPage >= totalPages - 2) {
-                pageNumber = totalPages - 4 + i;
-              } else {
-                pageNumber = currentPage - 2 + i;
-              }
-              return (
-                <button
-                  key={pageNumber}
-                  onClick={() => setCurrentPage(pageNumber)}
-                  className={`px-3 py-2 rounded-lg transition ${
-                    currentPage === pageNumber
-                      ? "bg-linear-to-r from-purple-500 to-pink-500 text-white font-semibold"
-                      : "border border-gray-700 hover:border-gray-600"
-                  }`}
-                >
-                  {pageNumber}
-                </button>
-              );
             })}
-
-            {totalPages > 5 && <span className="px-2 text-gray-500">...</span>}
-
-            <button
-              onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-              disabled={currentPage === totalPages}
-              className="px-3 py-2 border border-gray-700 rounded-lg hover:border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition"
+          </div>
+        ) : (
+          <div className="bm-glass-card p-12 text-center max-w-lg mx-auto my-8">
+            <div className="w-14 h-14 mx-auto mb-4 rounded-full bg-[#1D41E3]/15 border border-[#5275F2]/30 flex items-center justify-center text-[#1D41E3] dark:text-[#5275F2]">
+              <Sparkles size={24} />
+            </div>
+            <h3 className="text-xl font-bold text-[var(--text-primary)] mb-2">No Reports Found</h3>
+            <p className="text-sm text-[var(--text-secondary)] mb-6">
+              {searchQuery
+                ? `No reports matching "${searchQuery}". Try a different search term.`
+                : "You haven't generated any resume analyses yet. Start your first scan now!"}
+            </p>
+            <AnimatedButton
+              size="md"
+              variant="primary"
+              onClick={() => router.push("/analyze")}
             >
-              Next →
-            </button>
+              Start New Analysis
+            </AnimatedButton>
           </div>
         )}
 
-        {/* Upskilling Section */}
-        <div className="bg-linear-to-r from-slate-800 to-slate-900 border border-gray-800 rounded-2xl p-8 flex items-start gap-6">
-          <div className="flex-1">
-            <h3 className="text-2xl font-bold mb-2">Want to boost your match score?</h3>
-            <p className="text-gray-400">
-              Our AI-powered learning paths introduce your specific skill gaps and create a personalized learning plan to reach that 90+ match score.
-            </p>
+        {/* Pagination */}
+        {totalPages > 1 && (
+          <div className="flex items-center justify-center gap-2 mt-8">
+            <button
+              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              disabled={currentPage === 1}
+              className="p-2 rounded-[8px] border border-[rgba(255,255,255,0.1)] text-[#94A3B8] hover:text-white hover:bg-white/5 disabled:opacity-40 disabled:cursor-not-allowed"
+              aria-label="Previous page"
+            >
+              <ChevronLeft size={18} />
+            </button>
+
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+              <button
+                key={page}
+                onClick={() => setCurrentPage(page)}
+                className={`w-9 h-9 rounded-[8px] text-xs font-semibold transition-all ${
+                  currentPage === page
+                    ? "bg-[#1D41E3] text-white border border-[#5275F2] shadow-[0_2px_8px_rgba(29,65,227,0.3)]"
+                    : "border border-[rgba(255,255,255,0.1)] text-[#94A3B8] hover:text-white hover:bg-white/5"
+                }`}
+              >
+                {page}
+              </button>
+            ))}
+
+            <button
+              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              disabled={currentPage === totalPages}
+              className="p-2 rounded-[8px] border border-[rgba(255,255,255,0.1)] text-[#94A3B8] hover:text-white hover:bg-white/5 disabled:opacity-40 disabled:cursor-not-allowed"
+              aria-label="Next page"
+            >
+              <ChevronRight size={18} />
+            </button>
           </div>
-          <button className="bg-linear-to-r from-blue-500 to-cyan-500 hover:bg-linear-to-r hover:from-blue-600 hover:to-cyan-600 px-6 py-3 rounded-lg font-semibold transition transform hover:scale-105 shrink-0 whitespace-nowrap">
-            Start Upskilling Now →
-          </button>
-        </div>
-      </div>
+        )}
+      </main>
     </div>
   );
 };

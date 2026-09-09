@@ -1,8 +1,21 @@
 "use client";
+
 import React, { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import NavBar from "@/components/NavBar.jsx";
 import { useAuth } from "@/hooks/useAuth";
+import AnimatedButton from "@/components/ui/AnimatedButton";
+import {
+  Sparkles,
+  ArrowLeft,
+  Calendar,
+  AlertTriangle,
+  CheckCircle2,
+  Code2,
+  Users,
+  Compass,
+  Loader2,
+} from "lucide-react";
 
 export default function ReportDetailPage() {
   const { slug } = useParams();
@@ -25,7 +38,7 @@ export default function ReportDetailPage() {
     const fetchReportDetails = async () => {
       try {
         setLoading(true);
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/ai/report/${slug}`, {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000"}/api/ai/report/${slug}`, {
           method: "GET",
           credentials: "include",
         });
@@ -51,11 +64,11 @@ export default function ReportDetailPage() {
 
   if (loading) {
     return (
-      <div className="bg-black min-h-screen text-white">
+      <div className="min-h-screen bg-[var(--background)] text-[var(--text-primary)] flex flex-col transition-colors duration-300">
         <NavBar />
-        <div className="flex flex-col items-center justify-center h-[70vh]">
-          <div className="animate-spin rounded-full h-14 w-14 border-t-2 border-r-2 border-purple-500 mb-4"></div>
-          <p className="text-gray-400 font-medium">Loading comprehensive analysis...</p>
+        <div className="flex-1 flex flex-col items-center justify-center p-4">
+          <Loader2 size={40} className="animate-spin text-[#1D41E3] dark:text-[#5275F2] mb-3" />
+          <p className="text-sm text-[var(--text-muted)]">Loading comprehensive analysis...</p>
         </div>
       </div>
     );
@@ -63,113 +76,183 @@ export default function ReportDetailPage() {
 
   if (error || !report) {
     return (
-      <div className="bg-black min-h-screen text-white">
+      <div className="min-h-screen bg-[var(--background)] text-[var(--text-primary)] flex flex-col transition-colors duration-300">
         <NavBar />
-        <div className="max-w-3xl mx-auto mt-20 text-center bg-gray-900 border border-gray-800 p-12 rounded-3xl">
-          <div className="text-4xl mb-4">⚠️</div>
-          <h2 className="text-2xl font-bold mb-2">Report Unavailable</h2>
-          <p className="text-gray-400 mb-6">{error || "The report could not be found."}</p>
-          <button 
-            onClick={() => router.push("/reports")}
-            className="px-6 py-3 bg-gray-800 border border-gray-700 rounded-xl hover:bg-gray-700 transition"
-          >
-            Back to Reports
-          </button>
+        <div className="flex-1 flex items-center justify-center p-4">
+          <div className="bm-glass-card max-w-md w-full p-8 text-center">
+            <div className="w-12 h-12 mx-auto mb-4 rounded-full bg-[#EF4444]/20 border border-[#EF4444]/30 flex items-center justify-center text-[#EF4444]">
+              <AlertTriangle size={24} />
+            </div>
+            <h2 className="text-xl font-bold text-[var(--text-primary)] mb-2">Report Unavailable</h2>
+            <p className="text-sm text-[var(--text-secondary)] mb-6">{error || "The requested report could not be found."}</p>
+            <AnimatedButton
+              onClick={() => router.push("/reports")}
+              variant="primary"
+              fullWidth
+            >
+              Back to Reports
+            </AnimatedButton>
+          </div>
         </div>
       </div>
     );
   }
 
-  const getScoreColor = (score) => {
-    if (score >= 80) return "text-green-400 border-green-500/30 bg-green-500/10";
-    if (score >= 60) return "text-yellow-400 border-yellow-500/30 bg-yellow-500/10";
-    return "text-red-400 border-red-500/30 bg-red-500/10";
-  };
+  const score = report.matchScore || 0;
+  const scoreColor = score >= 80 ? "#22C55E" : score >= 60 ? "#F59E0B" : "#EF4444";
 
   const getSeverityBadge = (severity) => {
-    switch(severity?.toLowerCase()) {
-      case 'high': return "bg-red-500/20 text-red-400 border-red-500/30";
-      case 'medium': return "bg-yellow-500/20 text-yellow-400 border-yellow-500/30";
-      default: return "bg-blue-500/20 text-blue-400 border-blue-500/30";
+    switch (severity?.toLowerCase()) {
+      case "high":
+        return "bg-[#EF4444]/15 text-[#EF4444] border-[#EF4444]/30";
+      case "medium":
+        return "bg-[#F59E0B]/15 text-[#F59E0B] border-[#F59E0B]/30";
+      default:
+        return "bg-[#5275F2]/15 text-[#8FA8FF] border-[#5275F2]/30";
     }
   };
 
   return (
-    <div className="bg-black min-h-screen text-white pb-20">
+    <div className="min-h-screen bg-[var(--background)] text-[var(--text-primary)] flex flex-col relative overflow-hidden transition-colors duration-300">
       <NavBar />
-      
-      <div className="max-w-6xl mx-auto px-6 pt-10">
-        {/* Header Nav */}
-        <button 
+
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+        {/* Back Link */}
+        <button
           onClick={() => router.push("/reports")}
-          className="group flex items-center gap-2 text-gray-400 hover:text-white transition mb-6"
+          className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors mb-6 group cursor-pointer"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 transition-transform group-hover:-translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
-          Back to Reports
+          <ArrowLeft size={16} className="transition-transform group-hover:-translate-x-1" />
+          <span>Back to all reports</span>
         </button>
 
-        {/* Top Insight Bar */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-          <div className="lg:col-span-2 bg-gray-900/50 border border-gray-800 rounded-3xl p-8 flex flex-col justify-center relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-purple-500/10 blur-[80px] rounded-full -mr-20 -mt-20 pointer-events-none"></div>
-            <div className="relative z-10">
-              <span className="text-purple-400 font-semibold text-sm uppercase tracking-widest mb-2 block">Analysis Overview</span>
-              <h1 className="text-4xl font-extrabold text-white mb-4 leading-tight">
+        {/* Top Insights Card */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-10">
+          {/* Main Role & Job Summary */}
+          <div className="lg:col-span-8 bm-glass-card p-6 sm:p-8 flex flex-col justify-between">
+            <div>
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-[6px] bg-[#1D41E3]/15 border border-[#5275F2]/30 text-xs font-semibold uppercase tracking-wider text-[#1D41E3] dark:text-[#8FA8FF] mb-3">
+                <Sparkles size={13} className="text-[#1D41E3] dark:text-[#5275F2]" />
+                <span>AI Strategy Dossier</span>
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--text-primary)] mb-3">
                 {report.role || "Resume Analysis"}
               </h1>
-              <p className="text-gray-400 line-clamp-3 mb-2 text-sm leading-relaxed">
+              <p className="text-sm text-[var(--text-secondary)] line-clamp-3 leading-relaxed mb-4">
                 {report.jobDescription}
               </p>
-              <div className="text-xs text-gray-500">Analyzed on {new Date(report.createdAt).toLocaleDateString()}</div>
             </div>
-          </div>
 
-          {/* Match Score Card */}
-          <div className={`border rounded-3xl p-8 flex flex-col items-center justify-center relative overflow-hidden ${getScoreColor(report.matchScore || 0)}`}>
-            <div className="text-sm font-bold uppercase tracking-wider opacity-70 mb-2">Match Score</div>
-            <div className="relative flex items-center justify-center">
-              <svg className="transform -rotate-90 w-32 h-32">
-                <circle cx="64" cy="64" r="56" stroke="currentColor" strokeWidth="8" fill="transparent" className="opacity-10" />
-                <circle 
-                  cx="64" cy="64" r="56" stroke="currentColor" strokeWidth="8" fill="transparent" 
-                  strokeDasharray={2 * Math.PI * 56}
-                  strokeDashoffset={(2 * Math.PI * 56) * (1 - (report.matchScore || 0) / 100)}
-                  className="transition-all duration-1000 ease-out"
-                />
-              </svg>
-              <span className="absolute text-4xl font-black tracking-tighter text-white">
-                {report.matchScore || 0}%
+            <div className="pt-4 border-t border-[var(--surface-border)] flex items-center justify-between text-xs text-[var(--text-muted)]">
+              <span className="flex items-center gap-1.5">
+                <Calendar size={13} />
+                Generated on {new Date(report.createdAt).toLocaleDateString()}
+              </span>
+              <span className="text-[#1D41E3] dark:text-[#8FA8FF] font-medium">
+                {(report.skillGaps || []).length} Competency Gaps Flagged
               </span>
             </div>
           </div>
+
+          {/* Match Score Meter */}
+          <div className="lg:col-span-4 bm-glass-card p-6 sm:p-8 flex flex-col items-center justify-center text-center">
+            <span className="text-xs uppercase font-bold tracking-wider text-[var(--text-secondary)] mb-3">
+              Overall Match Score
+            </span>
+
+            <div className="relative flex items-center justify-center w-36 h-36 my-2">
+              <svg className="transform -rotate-90 w-36 h-36">
+                <circle
+                  cx="72"
+                  cy="72"
+                  r="58"
+                  stroke="rgba(100, 116, 139, 0.2)"
+                  strokeWidth="10"
+                  fill="transparent"
+                />
+                <circle
+                  cx="72"
+                  cy="72"
+                  r="58"
+                  stroke={scoreColor}
+                  strokeWidth="10"
+                  fill="transparent"
+                  strokeDasharray={2 * Math.PI * 58}
+                  strokeDashoffset={2 * Math.PI * 58 * (1 - score / 100)}
+                  strokeLinecap="round"
+                  className="transition-all duration-1000 ease-out"
+                />
+              </svg>
+              <div className="absolute flex flex-col items-center">
+                <span className="text-3xl font-extrabold text-[var(--text-primary)] tracking-tight">{score}%</span>
+                <span className="text-[10px] uppercase font-bold text-[var(--text-muted)]">
+                  {score >= 80 ? "High Match" : score >= 60 ? "Moderate" : "Low Match"}
+                </span>
+              </div>
+            </div>
+
+            <p className="text-xs text-[var(--text-secondary)] mt-2 max-w-[200px]">
+              {score >= 80
+                ? "Your resume strongly aligns with the core requirements."
+                : "Address key skill gaps to increase your callback rate."}
+            </p>
+          </div>
         </div>
 
+        {/* Content Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          {/* Main Content Area */}
+          {/* Main Questions Section */}
           <div className="lg:col-span-8 space-y-8">
-            
             {/* Technical Questions */}
-            {report.technicalQuestions?.length > 0 && (
-              <section className="bg-gray-900/40 border border-gray-800 rounded-3xl p-6 sm:p-8">
-                <h2 className="text-2xl font-bold mb-6 flex items-center gap-3">
-                  <span className="text-2xl">💻</span> Technical Deep Dive
-                </h2>
-                <div className="space-y-6">
+            {report.technicalQuestions && report.technicalQuestions.length > 0 && (
+              <section className="bm-glass-card p-6 sm:p-8">
+                <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[var(--surface-border)]">
+                  <div className="w-9 h-9 rounded-[8px] bg-[#1D41E3]/15 text-[#1D41E3] dark:text-[#5275F2] flex items-center justify-center">
+                    <Code2 size={20} />
+                  </div>
+                  <div>
+                    <h2 className="text-lg font-bold text-[var(--text-primary)]">Technical Deep Dive Questions</h2>
+                    <p className="text-xs text-[var(--text-secondary)]">Questions testing hard skills and system architecture</p>
+                  </div>
+                </div>
+
+                <div className="space-y-5">
                   {report.technicalQuestions.map((q, idx) => (
-                    <div key={idx} className="group bg-gray-800/30 border border-gray-800 rounded-2xl overflow-hidden hover:border-purple-500/30 transition">
-                      <div className="p-5 bg-gray-800/20 border-b border-gray-800/50">
-                        <div className="text-xs font-bold text-purple-400 mb-1">QUESTION {idx + 1}</div>
-                        <h3 className="text-lg font-semibold text-white leading-snug">{q.question}</h3>
+                    <div
+                      key={idx}
+                      className="rounded-[12px] bg-[var(--card-nested-bg)] border border-[var(--surface-border)] overflow-hidden"
+                    >
+                      <div className="p-4 sm:p-5 border-b border-[var(--surface-border)] bg-black/[0.02] dark:bg-white/[0.02]">
+                        <span className="text-[11px] font-bold text-[#1D41E3] dark:text-[#8FA8FF] uppercase tracking-wider block mb-1">
+                          Question {idx + 1}
+                        </span>
+                        <h3 className="text-sm sm:text-base font-semibold text-[var(--text-primary)] leading-snug">
+                          {q.question}
+                        </h3>
                       </div>
-                      <div className="p-5 grid gap-4 text-sm">
-                        <div>
-                          <span className="font-bold text-gray-300 block mb-1 text-xs uppercase">Interviewer&apos;s Intent:</span>
-                          <p className="text-gray-400 leading-relaxed italic">&quot;{q.intention}&quot;</p>
-                        </div>
-                        <div className="bg-green-500/5 border border-green-500/10 rounded-xl p-4">
-                          <span className="font-bold text-green-400 block mb-1 text-xs uppercase">Recommended Approach / Answer:</span>
-                          <p className="text-gray-300 leading-relaxed whitespace-pre-line">{q.expectedAnswer}</p>
-                        </div>
+
+                      <div className="p-4 sm:p-5 space-y-3.5 text-xs">
+                        {q.intention && (
+                          <div>
+                            <span className="font-bold text-[var(--text-secondary)] uppercase tracking-wider text-[10px] block mb-1">
+                              Interviewer&apos;s Intent:
+                            </span>
+                            <p className="text-[var(--text-secondary)] leading-relaxed italic bg-black/[0.02] dark:bg-white/[0.02] p-2.5 rounded-[6px]">
+                              &ldquo;{q.intention}&rdquo;
+                            </p>
+                          </div>
+                        )}
+
+                        {q.expectedAnswer && (
+                          <div className="p-3.5 rounded-[8px] bg-[#22C55E]/10 border border-[#22C55E]/20">
+                            <span className="font-bold text-[#22C55E] uppercase tracking-wider text-[10px] block mb-1">
+                              Recommended Strategy / Answer:
+                            </span>
+                            <p className="text-[var(--text-primary)] leading-relaxed whitespace-pre-line">
+                              {q.expectedAnswer}
+                            </p>
+                          </div>
+                        )}
                       </div>
                     </div>
                   ))}
@@ -178,27 +261,55 @@ export default function ReportDetailPage() {
             )}
 
             {/* Behavioral Questions */}
-            {report.behavioralQuestions?.length > 0 && (
-              <section className="bg-gray-900/40 border border-gray-800 rounded-3xl p-6 sm:p-8">
-                <h2 className="text-2xl font-bold mb-6 flex items-center gap-3">
-                  <span className="text-2xl">🤝</span> Behavioral Fit
-                </h2>
-                <div className="space-y-6">
+            {report.behavioralQuestions && report.behavioralQuestions.length > 0 && (
+              <section className="bm-glass-card p-6 sm:p-8">
+                <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[var(--surface-border)]">
+                  <div className="w-9 h-9 rounded-[8px] bg-[#1D41E3]/15 text-[#1D41E3] dark:text-[#5275F2] flex items-center justify-center">
+                    <Users size={20} />
+                  </div>
+                  <div>
+                    <h2 className="text-lg font-bold text-[var(--text-primary)]">Behavioral & Culture Fit</h2>
+                    <p className="text-xs text-[var(--text-secondary)]">Scenario-based questions testing communication & leadership</p>
+                  </div>
+                </div>
+
+                <div className="space-y-5">
                   {report.behavioralQuestions.map((q, idx) => (
-                    <div key={idx} className="group bg-gray-800/30 border border-gray-800 rounded-2xl overflow-hidden hover:border-blue-500/30 transition">
-                      <div className="p-5 bg-gray-800/20 border-b border-gray-800/50">
-                        <div className="text-xs font-bold text-blue-400 mb-1">SCENARIO {idx + 1}</div>
-                        <h3 className="text-lg font-semibold text-white leading-snug">{q.question}</h3>
+                    <div
+                      key={idx}
+                      className="rounded-[12px] bg-[var(--card-nested-bg)] border border-[var(--surface-border)] overflow-hidden"
+                    >
+                      <div className="p-4 sm:p-5 border-b border-[var(--surface-border)] bg-black/[0.02] dark:bg-white/[0.02]">
+                        <span className="text-[11px] font-bold text-[#1D41E3] dark:text-[#5275F2] uppercase tracking-wider block mb-1">
+                          Scenario {idx + 1}
+                        </span>
+                        <h3 className="text-sm sm:text-base font-semibold text-[var(--text-primary)] leading-snug">
+                          {q.question}
+                        </h3>
                       </div>
-                      <div className="p-5 grid gap-4 text-sm">
-                        <div>
-                          <span className="font-bold text-gray-300 block mb-1 text-xs uppercase">Soft Skill Evaluated:</span>
-                          <p className="text-gray-400 leading-relaxed italic">&quot;{q.intention}&quot;</p>
-                        </div>
-                        <div className="bg-blue-500/5 border border-blue-500/10 rounded-xl p-4">
-                          <span className="font-bold text-blue-400 block mb-1 text-xs uppercase">Best Framework (STAR Method):</span>
-                          <p className="text-gray-300 leading-relaxed">{q.expectedAnswer}</p>
-                        </div>
+
+                      <div className="p-4 sm:p-5 space-y-3.5 text-xs">
+                        {q.intention && (
+                          <div>
+                            <span className="font-bold text-[var(--text-secondary)] uppercase tracking-wider text-[10px] block mb-1">
+                              Soft Skill Evaluated:
+                            </span>
+                            <p className="text-[var(--text-secondary)] leading-relaxed italic bg-black/[0.02] dark:bg-white/[0.02] p-2.5 rounded-[6px]">
+                              &ldquo;{q.intention}&rdquo;
+                            </p>
+                          </div>
+                        )}
+
+                        {q.expectedAnswer && (
+                          <div className="p-3.5 rounded-[8px] bg-[#1D41E3]/10 border border-[#5275F2]/25">
+                            <span className="font-bold text-[#1D41E3] dark:text-[#8FA8FF] uppercase tracking-wider text-[10px] block mb-1">
+                              Framework (STAR Method Guidance):
+                            </span>
+                            <p className="text-[var(--text-primary)] leading-relaxed">
+                              {q.expectedAnswer}
+                            </p>
+                          </div>
+                        )}
                       </div>
                     </div>
                   ))}
@@ -207,48 +318,67 @@ export default function ReportDetailPage() {
             )}
           </div>
 
-          {/* Sidebar Area */}
-          <div className="lg:col-span-4 space-y-8">
-            {/* Skill Gaps */}
-            <section className="bg-gray-900/60 border border-gray-800 rounded-3xl p-6 relative overflow-hidden">
-              <div className="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-red-500 to-orange-500"></div>
-              <h2 className="text-xl font-bold mb-4">Identified Skill Gaps</h2>
-              
-              {(!report.skillGaps || report.skillGaps.length === 0) ? (
-                <div className="text-gray-500 italic text-sm">No significant skill gaps detected! Fantastic match.</div>
+          {/* Sidebar */}
+          <div className="lg:col-span-4 space-y-6">
+            {/* Skill Gaps Card */}
+            <div className="bm-glass-card p-6">
+              <div className="flex items-center gap-2 mb-4 pb-3 border-b border-[var(--surface-border)]">
+                <AlertTriangle size={18} className="text-[#F59E0B]" />
+                <h3 className="text-sm font-bold text-[var(--text-primary)] uppercase tracking-wider">
+                  Identified Skill Gaps
+                </h3>
+              </div>
+
+              {!report.skillGaps || report.skillGaps.length === 0 ? (
+                <p className="text-xs text-[#22C55E] flex items-center gap-1.5">
+                  <CheckCircle2 size={14} />
+                  No critical skill gaps identified!
+                </p>
               ) : (
                 <div className="flex flex-wrap gap-2">
                   {report.skillGaps.map((gap, i) => (
-                    <div key={i} className={`px-3 py-1.5 rounded-full text-xs font-medium border flex items-center gap-2 ${getSeverityBadge(gap.severity)}`}>
-                      {gap.skill}
-                      <span className="w-1.5 h-1.5 rounded-full bg-current opacity-50"></span>
-                      <span className="uppercase text-[9px] opacity-70">{gap.severity}</span>
+                    <div
+                      key={i}
+                      className={`px-3 py-1.5 rounded-[6px] text-xs font-medium border flex items-center gap-2 ${getSeverityBadge(
+                        gap.severity
+                      )}`}
+                    >
+                      <span>{gap.skill}</span>
+                      <span className="text-[9px] uppercase font-bold opacity-75">
+                        {gap.severity}
+                      </span>
                     </div>
                   ))}
                 </div>
               )}
-            </section>
+            </div>
 
-            {/* Preparation Plan */}
-            {report.preparationPlan?.length > 0 && (
-              <section className="bg-gray-900/40 border border-gray-800 rounded-3xl p-6">
-                <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
-                  <span className="text-xl">📅</span> 7-Day Roadmap
-                </h2>
-                <div className="relative border-l-2 border-gray-800 ml-3 space-y-6 pb-2">
+            {/* Preparation Roadmap Timeline */}
+            {report.preparationPlan && report.preparationPlan.length > 0 && (
+              <div className="bm-glass-card p-6">
+                <div className="flex items-center gap-2 mb-6 pb-3 border-b border-[var(--surface-border)]">
+                  <Compass size={18} className="text-[#1D41E3] dark:text-[#5275F2]" />
+                  <h3 className="text-sm font-bold text-[var(--text-primary)] uppercase tracking-wider">
+                    7-Day Preparation Plan
+                  </h3>
+                </div>
+
+                <div className="relative border-l-2 border-[#1D41E3]/40 ml-3 space-y-6">
                   {report.preparationPlan.map((day, i) => (
                     <div key={i} className="relative pl-6">
-                      {/* Timeline Node */}
-                      <div className="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-linear-to-br from-purple-500 to-pink-500 ring-4 ring-black"></div>
-                      
-                      <div className="bg-gray-800/40 rounded-xl p-4 border border-gray-800/60 hover:border-gray-700 transition">
-                        <div className="text-sm font-bold text-purple-400 mb-1 uppercase tracking-wide">Day {day.day}</div>
-                        <h3 className="text-md font-semibold text-white mb-3 leading-tight">{day.focusArea}</h3>
-                        <ul className="space-y-2">
+                      <div className="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-[#1D41E3] border-2 border-[#5275F2]" />
+                      <div className="p-3.5 rounded-[10px] bg-[var(--card-nested-bg)] border border-[var(--surface-border)]">
+                        <span className="text-[10px] font-bold text-[#1D41E3] dark:text-[#8FA8FF] uppercase tracking-wider block mb-1">
+                          Day {day.day}
+                        </span>
+                        <h4 className="text-xs font-bold text-[var(--text-primary)] mb-2 leading-tight">
+                          {day.focusArea}
+                        </h4>
+                        <ul className="space-y-1.5 text-xs text-[var(--text-secondary)]">
                           {day.tasks?.map((task, tIdx) => (
-                            <li key={tIdx} className="text-sm text-gray-400 flex items-start gap-2 leading-tight">
-                              <span className="text-green-500 mt-0.5 font-bold">✓</span>
-                              {task}
+                            <li key={tIdx} className="flex items-start gap-1.5 leading-tight">
+                              <span className="text-[#22C55E] shrink-0">✓</span>
+                              <span>{task}</span>
                             </li>
                           ))}
                         </ul>
@@ -256,11 +386,11 @@ export default function ReportDetailPage() {
                     </div>
                   ))}
                 </div>
-              </section>
+              </div>
             )}
           </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

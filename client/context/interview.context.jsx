@@ -14,7 +14,8 @@ export const InterviewProvider = ({children}) => {
     useEffect(() => {
         const fetchReports = async () => {
             try {
-                const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/ai/reports`, {
+                const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
+                const response = await fetch(`${apiUrl}/api/ai/reports`, {
                     method: "GET",
                     credentials: "include"
                 });
