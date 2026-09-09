@@ -17,10 +17,11 @@ import {
   ChevronRight,
   BarChart2,
   Plus,
+  RotateCw,
 } from "lucide-react";
 
 const ReportsPage = () => {
-  const { reports = [], report } = useInterview();
+  const { reports = [], report, reportsLoading, triggerRefetch } = useInterview();
   const router = useRouter();
   const { user, loading } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
@@ -30,8 +31,10 @@ const ReportsPage = () => {
   useEffect(() => {
     if (!loading && !user) {
       router.push("/login");
+    } else if (user) {
+      triggerRefetch();
     }
-  }, [loading, user, router]);
+  }, [loading, user, router, triggerRefetch]);
 
   // Combine reports with newly generated report
   const allReportsData = useMemo(() => {
@@ -112,14 +115,26 @@ const ReportsPage = () => {
             </p>
           </div>
 
-          <AnimatedButton
-            size="md"
-            variant="primary"
-            icon={<Plus size={16} />}
-            onClick={() => router.push("/analyze")}
-          >
-            New Analysis
-          </AnimatedButton>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => triggerRefetch()}
+              disabled={reportsLoading}
+              title="Refresh reports"
+              className="p-2.5 rounded-[10px] bm-glass-card hover:border-[#5275F2]/50 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all cursor-pointer flex items-center justify-center disabled:opacity-50"
+            >
+              <RotateCw size={18} className={reportsLoading ? "animate-spin text-[#5275F2]" : ""} />
+            </button>
+
+            <AnimatedButton
+              size="md"
+              variant="primary"
+              icon={<Plus size={16} />}
+              onClick={() => router.push("/analyze")}
+            >
+              New Analysis
+            </AnimatedButton>
+          </div>
         </div>
 
         {/* Search Bar */}
@@ -142,8 +157,30 @@ const ReportsPage = () => {
           </div>
         </div>
 
-        {/* Reports Grid/List */}
-        {currentReports && currentReports.length > 0 ? (
+        {/* Reports Grid/List or Skeletons */}
+        {reportsLoading && (!currentReports || currentReports.length === 0) ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+            {[1, 2, 3, 4, 5, 6].map((n) => (
+              <div
+                key={n}
+                className="bm-glass-card p-6 h-64 flex flex-col justify-between animate-pulse"
+              >
+                <div>
+                  <div className="flex items-start justify-between mb-4">
+                    <div className="w-10 h-10 rounded-[10px] bg-[var(--surface-border)]" />
+                    <div className="w-20 h-6 rounded-[6px] bg-[var(--surface-border)]" />
+                  </div>
+                  <div className="w-3/4 h-5 rounded bg-[var(--surface-border)] mb-3" />
+                  <div className="w-full h-3 rounded bg-[var(--surface-border)] mb-2" />
+                  <div className="w-5/6 h-3 rounded bg-[var(--surface-border)]" />
+                </div>
+                <div className="pt-4 border-t border-[var(--surface-border)]">
+                  <div className="w-full h-8 rounded-[8px] bg-[var(--surface-border)]" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : currentReports && currentReports.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
             {currentReports.map((rep, idx) => {
               const displayRole = rep.role || "Resume Analysis";

@@ -1,11 +1,24 @@
 "use client";
 import { useContext } from "react";
-import { interviewContext } from "../context/interview.context"
+import { interviewContext } from "../context/interview.context";
 import { analyzeResume } from "../services/ai.api";
 
 export const useInterview = () => {
     const context = useContext(interviewContext);
-    const {loading , setLoading , report , setReport, triggerRefetch, reports} = context;
+    if (!context) {
+        throw new Error("useInterview must be used within an InterviewProvider");
+    }
+    const {
+        loading, 
+        setLoading, 
+        reportsLoading, 
+        report, 
+        setReport, 
+        triggerRefetch, 
+        fetchReports, 
+        reports, 
+        setReports
+    } = context;
     
     const handleAnalyzeResume = async({resumeFile , selfDescriptionData , jobDescriptionData}) => {
         try {
@@ -13,12 +26,23 @@ export const useInterview = () => {
             const data = await analyzeResume({resumeFile , selfDescriptionData , jobDescriptionData});
             setReport(data);
             triggerRefetch();
+            return data;
         } catch (error) {
             console.log("Error analyzing resume:", error);
+            throw error;
         } finally {            
             setLoading(false);
         }
-    }
+    };
 
-    return { loading, report, handleAnalyzeResume, reports };
-}
+    return { 
+        loading, 
+        reportsLoading, 
+        report, 
+        handleAnalyzeResume, 
+        reports, 
+        triggerRefetch, 
+        fetchReports, 
+        setReports 
+    };
+};
