@@ -1,16 +1,15 @@
 services:
   mongodb:
-    image: mongo:latest
+    image: mongo:6.0
+    restart: unless-stopped
     container_name: mongodb
-    restart: always
-    env_file:
-      - .env
     ports:
       - "27017:27017"
     volumes:
       - mongo-data:/data/db
 
   server:
+    image: krishuuu016/ai-server:v1
     container_name: express-app
     build: ./server
     env_file:
@@ -21,6 +20,7 @@ services:
       - "3000:3000"
 
   client:
+    image: krishuuu016/ai-client:v1
     container_name: next-app
     build: ./client
     env_file:

@@ -16,7 +16,7 @@ async function connectDB() {
             serverSelectionTimeoutMS: 5000,
         };
 
-        cached.promise = mongoose.connect(process.env.MONGO_URI, opts).then((m) => {
+        cached.promise = mongoose.connect(process.env.MONGO_LOCAL, opts).then((m) => {
             console.log("Connected to database");
             return m;
         });

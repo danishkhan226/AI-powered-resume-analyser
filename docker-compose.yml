@@ -2,6 +2,8 @@ services:
   server:
     container_name: express-app
     build: ./server
+    image: ai-server
+
     env_file:
       - ./server/.env
     ports:
@@ -10,6 +12,8 @@ services:
   client:
     container_name: next-app
     build: ./client
+    image: ai-client
+
     env_file:
       - ./client/.env
     depends_on:
